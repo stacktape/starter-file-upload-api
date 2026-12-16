@@ -2,25 +2,25 @@ import {
   Bucket,
   HttpApiGateway,
   HttpApiIntegration,
+  JsBundleLambdaPackaging,
   LambdaFunction,
-  StacktapeLambdaBuildpackPackaging,
-  defineConfig
+  defineConfig,
 } from 'stacktape';
 
 export default defineConfig(() => {
   const apiGateway = new HttpApiGateway({
     cors: {
-      enabled: true
-    }
+      enabled: true,
+    },
   });
   const filesBucket = new Bucket({
     cors: {
-      enabled: true
-    }
+      enabled: true,
+    },
   });
   const api = new LambdaFunction({
-    packaging: new StacktapeLambdaBuildpackPackaging({
-      entryfilePath: './src/index.ts'
+    packaging: new JsBundleLambdaPackaging({
+      entryfilePath: './src/index.ts',
     }),
     memory: 512,
     connectTo: [filesBucket],
@@ -28,17 +28,17 @@ export default defineConfig(() => {
       new HttpApiIntegration({
         httpApiGatewayName: 'apiGateway',
         path: '/',
-        method: '*'
+        method: '*',
       }),
       new HttpApiIntegration({
         httpApiGatewayName: 'apiGateway',
         path: '/{proxy+}',
-        method: '*'
-      })
-    ]
+        method: '*',
+      }),
+    ],
   });
 
   return {
-    resources: { apiGateway, filesBucket, api }
+    resources: { apiGateway, filesBucket, api },
   };
 });

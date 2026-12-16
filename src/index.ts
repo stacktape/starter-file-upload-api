@@ -1,6 +1,12 @@
 import { Hono } from 'hono';
 import { handle } from 'hono/aws-lambda';
-import { S3Client, ListObjectsV2Command, DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
+import {
+  S3Client,
+  ListObjectsV2Command,
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+} from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 const s3 = new S3Client({});
@@ -15,8 +21,8 @@ app.get('/', (c) => {
       'GET /files': 'List all files',
       'GET /upload-url?filename=x': 'Get a presigned URL to upload a file',
       'GET /download-url?key=x': 'Get a presigned URL to download a file',
-      'DELETE /files/:key': 'Delete a file'
-    }
+      'DELETE /files/:key': 'Delete a file',
+    },
   });
 });
 
@@ -25,7 +31,7 @@ app.get('/files', async (c) => {
   const files = (result.Contents || []).map((item) => ({
     key: item.Key,
     size: item.Size,
-    lastModified: item.LastModified?.toISOString()
+    lastModified: item.LastModified?.toISOString(),
   }));
   return c.json({ data: files });
 });
